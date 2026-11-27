@@ -82,9 +82,14 @@ If the connector isn't there, stop and say so rather than guessing at a credenti
 
 The routine starts in two ways. The Worker calls the routine's API trigger the moment a request
 is queued from the Mini App (`ROUTINE_FIRE_URL` and the `ROUTINE_FIRE_TOKEN` secret in
-`telegram-miniapp/worker/wrangler.toml`), so a run normally begins within seconds. The routine
-also fires hourly as a safety net, in case that call fails or the token is missing. Either way the
-steps below are the same.
+`telegram-miniapp/worker/wrangler.toml`), so a run normally begins within seconds. Runs go one at a
+time: a request queued while another is `running` waits, and the Worker starts it when that run
+reports `done` or `failed`. The routine also fires four times a day (every six hours) as a safety net, in case a start
+fails or the token is missing. Either way the steps below are the same.
+
+The newsroom refuses to save an edition under an id that already holds a different lead card (it
+answers with an error and saves nothing). If that happens, deliver under the next free publish
+date instead; never retry the same id.
 
 When you're running as the scheduled polling routine rather than an interactive session:
 1. `GET {SIKKE_API_BASE}/api/generation-requests` (service key) for pending requests.

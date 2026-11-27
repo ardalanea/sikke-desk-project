@@ -42,7 +42,19 @@ export async function getEdition(env, id) {
 // Service-key only: create or fully replace an edition (Claude Code delivering a cycle).
 export async function putEdition(env, id, body) {
   const now = new Date().toISOString();
-  const existing = await env.DB.prepare("SELECT id FROM editions WHERE id = ?").bind(id).first();
+  const existing = await env.DB.prepare("SELECT id, lead_card FROM editions WHERE id = ?")
+    .bind(id)
+    .first();
+  // A revision keeps its lead card. A different lead card under the same id is
+  // another edition that picked a taken id, and saving it would erase this one.
+  if (existing && existing.lead_card && body.lead_card && existing.lead_card !== body.lead_card) {
+    return json(
+      {
+        error: `Edition ${id} already exists with lead card ${existing.lead_card}. Nothing was saved. Deliver this edition under a different id (the next free publish date).`,
+      },
+      409
+    );
+  }
 
   const fields = {
     title: body.title || "",
