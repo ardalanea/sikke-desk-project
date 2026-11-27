@@ -10,3 +10,18 @@ telegram-miniapp/**/.wrangler/
 telegram-miniapp/**/node_modules/
 
 .DS_Store
+
+# Local settings, environments and heavy media
+.env
+.env.*
+.claude/settings.local.json
+node_modules/
+.venv/
+venv/
+__pycache__/
+._*
+*.session
+*.mp4
+*.mov
+*.psd
+*.zip
